@@ -27,6 +27,3 @@ export const authRepository = {
   findUserByEmail,
   insertUser,
 };
-
-// re-export the payload types so services can use them
-export type { ISignupPayload, ILoginPayload };

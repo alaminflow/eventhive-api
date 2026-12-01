@@ -1,16 +1,14 @@
 import { z } from "zod";
 
 const idParamSchema = z.object({
-  id: z
-    .string()
-    .regex(/^\d+$/, "Id must be a positive integer")
-    .refine(
-      (value) => {
-        const num = Number(value);
-        return num >= 1 && num <= 2147483647;
-      },
-      { message: "Id must be a positive integer" },
-    ),
+  id: z.string().refine(
+    (value) => {
+      if (!/^\d+$/.test(value)) return false;
+      const num = Number(value);
+      return num >= 1 && num <= 2147483647;
+    },
+    { message: "Id must be a positive integer" },
+  ),
 });
 
 const priceSchema = z
