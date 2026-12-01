@@ -12,4 +12,12 @@ const signupSchema = z.object({
   role: z.enum(["attendee", "organizer"], { message: "Invalid role" }).optional(),
 });
 
-export { signupSchema };
+const loginSchema = z.object({
+  email: z
+    .string({ message: "Email is required" })
+    .trim()
+    .email("Invalid email address"),
+  password: z.string({ message: "Password is required" }).min(1, "Password is required"),
+});
+
+export { signupSchema, loginSchema };
