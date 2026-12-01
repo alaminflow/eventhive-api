@@ -28,6 +28,26 @@ const insertEvent = async (
   return result.rows[0];
 };
 
+const findAllEvents = async (search: string | undefined, db: Queryable = pool) => {
+  if (!search) {
+    const result = await db.query(
+      `SELECT * FROM events ORDER BY created_at DESC, id DESC`,
+    );
+    return result.rows;
+  }
+
+  // escape LIKE special characters so user input is treated literally
+  const escaped = search.replace(/[\\%_]/g, "\\$&");
+  const pattern = `%${escaped}%`;
+  const result = await db.query(
+    `SELECT * FROM events
+     WHERE title ILIKE $1 OR description ILIKE $1
+     ORDER BY created_at DESC, id DESC`,
+    [pattern],
+  );
+  return result.rows;
+};
+
 const findEventById = async (id: number, db: Queryable = pool) => {
   const result = await db.query(`SELECT * FROM events WHERE id=$1`, [id]);
   return result.rows[0];
@@ -35,5 +55,6 @@ const findEventById = async (id: number, db: Queryable = pool) => {
 
 export const eventRepository = {
   insertEvent,
+  findAllEvents,
   findEventById,
 };

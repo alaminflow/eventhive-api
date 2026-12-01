@@ -8,6 +8,13 @@ const createEventIntoDB = async (payload: ICreateEventPayload, organizerId: numb
   return event;
 };
 
+const getAllEventsFromDB = async (search?: string) => {
+  // 1-> Empty/whitespace search means no search
+  const term = search?.trim() ? search.trim() : undefined;
+  return eventRepository.findAllEvents(term);
+};
+
 export const eventService = {
   createEventIntoDB,
+  getAllEventsFromDB,
 };
