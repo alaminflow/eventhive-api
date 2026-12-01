@@ -125,6 +125,16 @@ const hasConfirmedBookings = async (eventId: number, db: Queryable = pool) => {
   return (result.rowCount ?? 0) > 0;
 };
 
+const adjustSeats = async (eventId: number, delta: number, db: Queryable = pool) => {
+  const result = await db.query(
+    `UPDATE events SET available_seats = available_seats + $1, updated_at = NOW()
+     WHERE id=$2
+     RETURNING *`,
+    [delta, eventId],
+  );
+  return result.rows[0];
+};
+
 const deleteEvent = async (id: number, db: Queryable = pool) => {
   const result = await db.query(`DELETE FROM events WHERE id=$1`, [id]);
   return (result.rowCount ?? 0) > 0;
@@ -139,5 +149,6 @@ export const eventRepository = {
   countConfirmedTickets,
   hasConfirmedBookings,
   updateEvent,
+  adjustSeats,
   deleteEvent,
 };

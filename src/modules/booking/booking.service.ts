@@ -1,0 +1,52 @@
+import AppError from "../../utils/AppError.js";
+import { withTransaction } from "../../db/index.js";
+import { eventRepository } from "../event/event.repository.js";
+import { bookingRepository } from "./booking.repository.js";
+import type { ICreateBookingPayload } from "./booking.interface.js";
+import type { IUserForEvent } from "../event/event.interface.js";
+
+const createBookingIntoDB = async (payload: ICreateBookingPayload, user: IUserForEvent) => {
+  return withTransaction(async (client) => {
+    // 1-> Lock and check if the event exists
+    const event = await eventRepository.findEventByIdForUpdate(payload.event_id, client);
+    if (!event) {
+      throw new AppError(404, "Event not found");
+    }
+
+    // 2-> Check the organizer is not booking their own event
+    if (event.organizer_id === user.id) {
+      throw new AppError(403, "Organizers cannot book tickets for their own events");
+    }
+
+    // 3-> Check the event date has not passed
+    if (new Date(event.date).getTime() <= Date.now()) {
+      throw new AppError(400, "Cannot book tickets for an event that has already passed");
+    }
+
+    // 4-> Check there are enough seats
+    if (event.available_seats < payload.tickets_booked) {
+      throw new AppError(400, "Insufficient available seats for this event");
+    }
+
+    // 5-> Compute the total price with integer cents to avoid float errors
+    const priceInCents = Math.round(Number(event.price) * 100);
+    const total_price = ((priceInCents * payload.tickets_booked) / 100).toFixed(2);
+
+    // 6-> Take the seats and insert the booking
+    await eventRepository.adjustSeats(payload.event_id, -payload.tickets_booked, client);
+    const booking = await bookingRepository.insertBooking(
+      {
+        event_id: payload.event_id,
+        attendee_id: user.id,
+        tickets_booked: payload.tickets_booked,
+        total_price,
+      },
+      client,
+    );
+    return booking;
+  });
+};
+
+export const bookingService = {
+  createBookingIntoDB,
+};
