@@ -47,6 +47,27 @@ const createBookingIntoDB = async (payload: ICreateBookingPayload, user: IUserFo
   });
 };
 
+const getMyBookingsFromDB = async (attendeeId: number) => {
+  // 1-> Get the bookings of this user only, newest first
+  const rows = await bookingRepository.findBookingsByAttendee(attendeeId);
+
+  // 2-> Map the flat rows to the nested event shape
+  return rows.map((row) => ({
+    id: row.id,
+    event: {
+      id: row.event_id,
+      title: row.event_title,
+      date: row.event_date,
+      location: row.event_location,
+    },
+    tickets_booked: row.tickets_booked,
+    total_price: row.total_price,
+    status: row.status,
+    created_at: row.created_at,
+  }));
+};
+
 export const bookingService = {
   createBookingIntoDB,
+  getMyBookingsFromDB,
 };
