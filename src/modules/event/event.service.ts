@@ -63,9 +63,34 @@ const updateEventIntoDB = async (
   });
 };
 
+const deleteEventFromDB = async (id: number, user: IUserForEvent) => {
+  return withTransaction(async (client) => {
+    // 1-> Lock and check if the event exists
+    const event = await eventRepository.findEventByIdForUpdate(id, client);
+    if (!event) {
+      throw new AppError(404, "Event not found");
+    }
+
+    // 2-> Check if the user owns the event
+    if (event.organizer_id !== user.id) {
+      throw new AppError(403, "You can only delete your own events");
+    }
+
+    // 3-> Check the event has no confirmed bookings
+    const hasBookings = await eventRepository.hasConfirmedBookings(id, client);
+    if (hasBookings) {
+      throw new AppError(400, "Event has confirmed bookings and cannot be deleted");
+    }
+
+    // 4-> Delete the event (cancelled bookings go away via ON DELETE CASCADE)
+    await eventRepository.deleteEvent(id, client);
+  });
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
   updateEventIntoDB,
+  deleteEventFromDB,
 };

@@ -117,6 +117,19 @@ const updateEvent = async (
   return result.rows[0];
 };
 
+const hasConfirmedBookings = async (eventId: number, db: Queryable = pool) => {
+  const result = await db.query(
+    `SELECT 1 FROM bookings WHERE event_id=$1 AND status='confirmed' LIMIT 1`,
+    [eventId],
+  );
+  return (result.rowCount ?? 0) > 0;
+};
+
+const deleteEvent = async (id: number, db: Queryable = pool) => {
+  const result = await db.query(`DELETE FROM events WHERE id=$1`, [id]);
+  return (result.rowCount ?? 0) > 0;
+};
+
 export const eventRepository = {
   insertEvent,
   findAllEvents,
@@ -124,5 +137,7 @@ export const eventRepository = {
   findEventByIdWithOrganizer,
   findEventByIdForUpdate,
   countConfirmedTickets,
+  hasConfirmedBookings,
   updateEvent,
+  deleteEvent,
 };
