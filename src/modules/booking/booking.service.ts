@@ -67,7 +67,39 @@ const getMyBookingsFromDB = async (attendeeId: number) => {
   }));
 };
 
+const cancelBookingIntoDB = async (id: number, user: IUserForEvent) => {
+  return withTransaction(async (client) => {
+    // 1-> Lock and check if the booking exists
+    const booking = await bookingRepository.findBookingByIdForUpdate(id, client);
+    if (!booking) {
+      throw new AppError(404, "Booking not found");
+    }
+
+    // 2-> Check the user owns the booking
+    if (booking.attendee_id !== user.id) {
+      throw new AppError(403, "You can only cancel your own bookings");
+    }
+
+    // 3-> Check the booking is not already cancelled
+    if (booking.status === "cancelled") {
+      throw new AppError(409, "Booking is already cancelled");
+    }
+
+    // 4-> Check the event has not started
+    const event = await eventRepository.findEventByIdForUpdate(booking.event_id, client);
+    if (new Date(event.date).getTime() <= Date.now()) {
+      throw new AppError(400, "Cannot cancel a booking after the event has started");
+    }
+
+    // 5-> Cancel the booking and give the seats back
+    const cancelled = await bookingRepository.markBookingCancelled(id, client);
+    await eventRepository.adjustSeats(booking.event_id, booking.tickets_booked, client);
+    return cancelled;
+  });
+};
+
 export const bookingService = {
   createBookingIntoDB,
   getMyBookingsFromDB,
+  cancelBookingIntoDB,
 };
