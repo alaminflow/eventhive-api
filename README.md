@@ -2,7 +2,7 @@
 
 EventHive is a backend REST API for community events and ticket booking. Users can register as `attendee` or `organizer`, browse and search events, book tickets with real seat-count inventory (enforced inside database transactions with row-level locks), view their bookings and cancel them. Organizers can create, update and delete their own events, and seat counts on events stay consistent when bookings and cancellations happen. Built with Express 5, TypeScript (strict), raw parameterized SQL on PostgreSQL (Neon) — no ORM — and deployed on Vercel.
 
-**Live URL:** https://YOUR-PROJECT.vercel.app *(placeholder — replace after deploy)*
+**Live URL:** https://eventhive-api-sandy.vercel.app
 
 **Interview Video:** https://drive.google.com/... or https://youtu.be/... *(placeholder — replace with your own video link)*
 
