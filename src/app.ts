@@ -1,3 +1,4 @@
+/// <reference path="./middleware/index.d.ts" />
 import express, {
   type Application,
   type Request,
