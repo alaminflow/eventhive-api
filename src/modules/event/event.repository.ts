@@ -33,7 +33,6 @@ const findAllEvents = async (search: string | undefined, db: Queryable = pool) =
     return result.rows;
   }
 
-  // escape LIKE special characters so user input is treated literally
   const escaped = search.replace(/[\\%_]/g, "\\$&");
   const pattern = `%${escaped}%`;
   const result = await db.query(
@@ -76,8 +75,6 @@ const countConfirmedTickets = async (eventId: number, db: Queryable = pool) => {
   return result.rows[0].sold as number;
 };
 
-// safe dynamic update: column names come ONLY from this hard-coded whitelist,
-// values are always $n params
 const UPDATABLE_FIELDS = [
   "title",
   "description",

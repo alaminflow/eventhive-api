@@ -3,20 +3,17 @@ import config from "../config/index.js";
 
 export const pool = new Pool({
   connectionString: config.connection_string,
-  max: 5, // small pool, serverless friendly
+  max: 5,
   idleTimeoutMillis: 10000,
   connectionTimeoutMillis: 10000,
 });
 
-// Neon can close idle connections, do not crash the app because of that
 pool.on("error", (error) => {
   console.error("Unexpected pg pool error", error.message);
 });
 
-// anything that can run pool.query(...) (the pool itself or a transaction client)
 export type Queryable = Pool | PoolClient;
 
-// Runs work() inside one transaction. Services use this, repositories do the SQL.
 export const withTransaction = async <T>(
   work: (client: PoolClient) => Promise<T>,
 ): Promise<T> => {
@@ -30,7 +27,6 @@ export const withTransaction = async <T>(
     try {
       await client.query("ROLLBACK");
     } catch {
-      // ignore rollback failure, original error matters more
     }
     throw error;
   } finally {

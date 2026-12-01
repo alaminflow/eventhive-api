@@ -2,7 +2,7 @@ import { pool, type Queryable } from "../../db/index.js";
 import type { ISignupPayload, ILoginPayload } from "./auth.interface.js";
 
 export interface ISignupDBPayload extends ISignupPayload {
-  password: string; // already hashed
+  password: string;
 }
 
 const findUserByEmail = async (email: string, db: Queryable = pool) => {

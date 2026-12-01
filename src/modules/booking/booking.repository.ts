@@ -11,9 +11,6 @@ const insertBooking = async (payload: IInsertBookingPayload, db: Queryable = poo
   return result.rows[0];
 };
 
-// flat columns on purpose: json_build_object would format the date as
-// 2026-12-10T10:00:00+00:00 instead of 2026-12-10T10:00:00.000Z,
-// the nested event object is built in the service
 const findBookingsByAttendee = async (attendeeId: number, db: Queryable = pool) => {
   const result = await db.query(
     `SELECT b.id, b.tickets_booked, b.total_price, b.status, b.created_at,

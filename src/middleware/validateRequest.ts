@@ -27,7 +27,7 @@ const validateRequest = (schemas: TSchemas) => {
           });
         }
       } else if (part === "body") {
-        req.body = result.data; // cleaned body (unknown keys removed)
+        req.body = result.data;
       }
     }
 
