@@ -5,6 +5,7 @@ import { USER_ROLE } from "../../types/index.js";
 import { eventController } from "./event.controller.js";
 import {
   createEventSchema,
+  updateEventSchema,
   searchQuerySchema,
   idParamSchema,
 } from "./event.validation.js";
@@ -28,6 +29,13 @@ router.get(
   "/:id",
   validateRequest({ params: idParamSchema }),
   eventController.getSingleEvent,
+);
+
+router.patch(
+  "/:id",
+  auth(USER_ROLE.organizer),
+  validateRequest({ params: idParamSchema, body: updateEventSchema }),
+  eventController.updateEvent,
 );
 
 export const eventRoute = router;

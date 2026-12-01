@@ -1,6 +1,11 @@
 import AppError from "../../utils/AppError.js";
+import { withTransaction } from "../../db/index.js";
 import { eventRepository } from "./event.repository.js";
-import type { ICreateEventPayload } from "./event.interface.js";
+import type {
+  ICreateEventPayload,
+  IUpdateEventPayload,
+  IUserForEvent,
+} from "./event.interface.js";
 
 const createEventIntoDB = async (payload: ICreateEventPayload, organizerId: number) => {
   // 1-> Insert the event with available_seats = total_seats
@@ -23,8 +28,44 @@ const getSingleEventFromDB = async (id: number) => {
   return event;
 };
 
+const updateEventIntoDB = async (
+  id: number,
+  payload: IUpdateEventPayload,
+  user: IUserForEvent,
+) => {
+  return withTransaction(async (client) => {
+    // 1-> Lock and check if the event exists
+    const event = await eventRepository.findEventByIdForUpdate(id, client);
+    if (!event) {
+      throw new AppError(404, "Event not found");
+    }
+
+    // 2-> Check if the user owns the event
+    if (event.organizer_id !== user.id) {
+      throw new AppError(403, "You can only update your own events");
+    }
+
+    // 3-> If total_seats changes, recompute available_seats from tickets already sold
+    let availableSeats: number | undefined;
+    if (payload.total_seats !== undefined) {
+      const sold = await eventRepository.countConfirmedTickets(id, client);
+      availableSeats = payload.total_seats - sold;
+      if (availableSeats < 0) {
+        throw new AppError(
+          400,
+          "total_seats cannot be lower than the tickets already sold",
+        );
+      }
+    }
+
+    // 4-> Update the event
+    return eventRepository.updateEvent(id, payload, availableSeats, client);
+  });
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
   getSingleEventFromDB,
+  updateEventIntoDB,
 };

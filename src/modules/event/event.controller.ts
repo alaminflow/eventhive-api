@@ -44,8 +44,27 @@ const getSingleEvent = async (req: Request, res: Response, next: NextFunction) =
   }
 };
 
+const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await eventService.updateEventIntoDB(
+      Number(req.params.id),
+      req.body,
+      req.user!,
+    );
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getSingleEvent,
+  updateEvent,
 };

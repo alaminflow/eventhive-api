@@ -1,8 +1,5 @@
 import { pool, type Queryable } from "../../db/index.js";
-import type {
-  ICreateEventPayload,
-  IUpdateEventPayload,
-} from "./event.interface.js";
+import type { ICreateEventPayload, IUpdateEventPayload } from "./event.interface.js";
 
 const insertEvent = async (
   payload: ICreateEventPayload,
@@ -64,9 +61,68 @@ const findEventByIdWithOrganizer = async (id: number, db: Queryable = pool) => {
   return result.rows[0];
 };
 
+const findEventByIdForUpdate = async (id: number, db: Queryable = pool) => {
+  const result = await db.query(`SELECT * FROM events WHERE id=$1 FOR UPDATE`, [id]);
+  return result.rows[0];
+};
+
+const countConfirmedTickets = async (eventId: number, db: Queryable = pool) => {
+  const result = await db.query(
+    `SELECT COALESCE(SUM(tickets_booked), 0)::int AS sold
+     FROM bookings
+     WHERE event_id=$1 AND status='confirmed'`,
+    [eventId],
+  );
+  return result.rows[0].sold as number;
+};
+
+// safe dynamic update: column names come ONLY from this hard-coded whitelist,
+// values are always $n params
+const UPDATABLE_FIELDS = [
+  "title",
+  "description",
+  "category",
+  "date",
+  "location",
+  "total_seats",
+  "price",
+] as const;
+
+const updateEvent = async (
+  id: number,
+  fields: IUpdateEventPayload,
+  availableSeats: number | undefined,
+  db: Queryable = pool,
+) => {
+  const setParts: string[] = [];
+  const values: unknown[] = [];
+
+  for (const key of UPDATABLE_FIELDS) {
+    if (fields[key] !== undefined) {
+      values.push(fields[key]);
+      setParts.push(`${key} = $${values.length}`);
+    }
+  }
+  if (availableSeats !== undefined) {
+    values.push(availableSeats);
+    setParts.push(`available_seats = $${values.length}`);
+  }
+  setParts.push("updated_at = NOW()");
+
+  values.push(id);
+  const result = await db.query(
+    `UPDATE events SET ${setParts.join(", ")} WHERE id = $${values.length} RETURNING *`,
+    values,
+  );
+  return result.rows[0];
+};
+
 export const eventRepository = {
   insertEvent,
   findAllEvents,
   findEventById,
   findEventByIdWithOrganizer,
+  findEventByIdForUpdate,
+  countConfirmedTickets,
+  updateEvent,
 };
