@@ -14,7 +14,17 @@ const getAllEventsFromDB = async (search?: string) => {
   return eventRepository.findAllEvents(term);
 };
 
+const getSingleEventFromDB = async (id: number) => {
+  // 1-> Check if the event exists
+  const event = await eventRepository.findEventByIdWithOrganizer(id);
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+  return event;
+};
+
 export const eventService = {
   createEventIntoDB,
   getAllEventsFromDB,
+  getSingleEventFromDB,
 };

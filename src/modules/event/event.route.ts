@@ -3,7 +3,11 @@ import auth from "../../middleware/auth.js";
 import validateRequest from "../../middleware/validateRequest.js";
 import { USER_ROLE } from "../../types/index.js";
 import { eventController } from "./event.controller.js";
-import { createEventSchema, searchQuerySchema } from "./event.validation.js";
+import {
+  createEventSchema,
+  searchQuerySchema,
+  idParamSchema,
+} from "./event.validation.js";
 
 const router = Router();
 
@@ -18,6 +22,12 @@ router.get(
   "/",
   validateRequest({ query: searchQuerySchema }),
   eventController.getAllEvents,
+);
+
+router.get(
+  "/:id",
+  validateRequest({ params: idParamSchema }),
+  eventController.getSingleEvent,
 );
 
 export const eventRoute = router;

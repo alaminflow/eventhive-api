@@ -53,8 +53,20 @@ const findEventById = async (id: number, db: Queryable = pool) => {
   return result.rows[0];
 };
 
+const findEventByIdWithOrganizer = async (id: number, db: Queryable = pool) => {
+  const result = await db.query(
+    `SELECT e.*, json_build_object('id', u.id, 'name', u.name, 'email', u.email) AS organizer
+     FROM events e
+     JOIN users u ON u.id = e.organizer_id
+     WHERE e.id=$1`,
+    [id],
+  );
+  return result.rows[0];
+};
+
 export const eventRepository = {
   insertEvent,
   findAllEvents,
   findEventById,
+  findEventByIdWithOrganizer,
 };
