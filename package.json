@@ -9,8 +9,9 @@
   },
   "scripts": {
     "dev": "tsx watch ./src/server.ts",
-    "start": "tsx ./src/server.ts",
-    "build": "tsc --noEmit",
+    "start": "node dist/server.js",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
     "db:init": "tsx ./src/db/init.ts"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
+    "tsup": "^9.0.0",
     "typescript": "^7.0.2"
   }
 }
