@@ -6,6 +6,7 @@ A simple REST API for creating events and booking tickets. Users can sign up as 
 
 - **Live API:** https://eventhive-api-sandy.vercel.app
 - **GitHub Repo:** https://github.com/alaminflow/eventhive-api
+- **Technical Interview Video**: https://drive.google.com/drive/folders/1XYaxVeHHJP9glnk0XJJZVH8D1i_UhWle?usp=sharing
 
 ## Tech Stack
 
